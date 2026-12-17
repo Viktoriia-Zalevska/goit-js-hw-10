@@ -29,3 +29,31 @@ function addOrderRow(drink) {
 
   return item;
 }
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const formData = new FormData(form);
+
+  const drink = formData.get('drink');
+  const state = formData.get('state');
+
+  const delay = PREP_TIME[drink];
+
+  const orderItem = addOrderRow(drink);
+
+  makeOrder(delay, state === 'fulfilled')
+    .then(() => {
+      orderItem.classList.remove('row-pending');
+      orderItem.classList.add('row-ok');
+      orderItem.textContent = `✅ ${drink} — готово!`;
+    })
+    .catch(() => {
+      orderItem.classList.remove('row-pending');
+      orderItem.classList.add('row-err');
+      orderItem.textContent = `❌ ${drink} — скасовано`;
+    })
+    .finally(() => {
+      orderItem.textContent += ` • ${new Date().toLocaleTimeString('uk-UA')}`;
+    });
+});
